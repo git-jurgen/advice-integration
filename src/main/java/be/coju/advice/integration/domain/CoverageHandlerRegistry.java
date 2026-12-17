@@ -26,10 +26,7 @@ public class CoverageHandlerRegistry {
             return;
         }
 
-        adviceRequest.getCoverage().stream()
-                .filter(coverage -> coverage.getCoverageMode() != null)
-                .forEach(coverage -> resolve(coverage.getCoverageMode())
-                        .handle(adviceRequest.getContractNumber(), coverage.getCoverageCode()));
+        handleAll(adviceRequest.getCoverage(), adviceRequest.getContractNumber());
     }
 
     public void handleAll(List<Coverage> coverage, String contractNumber) {
@@ -38,8 +35,14 @@ public class CoverageHandlerRegistry {
         }
 
         coverage.stream()
-                .filter(item -> item.getCoverageMode() != null)
-                .forEach(item -> resolve(item.getCoverageMode())
-                        .handle(contractNumber, item.getCoverageCode()));
+                .map(Coverage::getCoverageMode)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .forEach(mode -> {
+                    List<Coverage> matchingCoverages = coverage.stream()
+                            .filter(item -> mode.equals(item.getCoverageMode()))
+                            .toList();
+                    resolve(mode).handle(contractNumber, matchingCoverages);
+                });
     }
 }
