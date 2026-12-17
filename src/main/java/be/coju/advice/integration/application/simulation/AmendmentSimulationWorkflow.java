@@ -2,6 +2,7 @@ package be.coju.advice.integration.application.simulation;
 
 import be.coju.advice.integration.domain.OperationHandler;
 import be.coju.advice.integration.domain.OperationHandlerRegistry;
+import be.coju.advice.integration.domain.CoverageHandlerRegistry;
 import be.coju.advice.integration.domain.ResolvedOperationHandlers;
 import be.coju.advice.integration.domain.WorkflowContext;
 import be.coju.advice.integration.web.*;
@@ -18,9 +19,11 @@ import java.util.Map;
 @Slf4j
 public class AmendmentSimulationWorkflow {
     private final OperationHandlerRegistry operationHandlerRegistry;
+    private final CoverageHandlerRegistry coverageHandlerRegistry;
 
     public SimulationResponse execute(AdviceRequest adviceRequest) {
         ResolvedOperationHandlers resolvedOperationHandlers = operationHandlerRegistry.resolveAll(adviceRequest, WorkflowContext.SIMULATION);
+        coverageHandlerRegistry.handleAll(adviceRequest);
 
         List<Simulation> simulations = resolvedOperationHandlers.getHandlers().entrySet().stream()
                 .map(entry -> runSimulation(entry, adviceRequest.forOperationType(entry.getKey())))

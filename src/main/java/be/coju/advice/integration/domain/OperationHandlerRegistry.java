@@ -17,6 +17,13 @@ public class OperationHandlerRegistry {
 
     public ResolvedOperationHandlers resolveAll(AdviceRequest adviceRequest, WorkflowContext workflowContext) {
         Map<OperationType, OperationHandler> handlers = new LinkedHashMap<>();
+        if (adviceRequest.getOperations() == null
+                || adviceRequest.getOperations().isEmpty()) {
+            if (adviceRequest.getCoverage() != null && !adviceRequest.getCoverage().isEmpty()) {
+                return new ResolvedOperationHandlers(handlers);
+            }
+            throw new IllegalArgumentException("No operation types provided in advice request");
+        }
         adviceRequest.getOperationTypes().stream()
                 .distinct()
                 .sorted(Comparator.comparingInt(OperationType::getPriority))
